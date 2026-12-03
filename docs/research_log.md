@@ -156,3 +156,13 @@ Status: Abgeschlossen (Proof of Concept)
 - Vergleich der normalen und partitionierten Tabelle.
 - Dokumentation der Ausführungszeiten und Heap-Blöcke.
 - Nachweis der kombinierten Nutzung von Indexierung und Partitionierung.
+
+
+### Schritt 17 – Related Work
+
+Datum: 03.12.2026
+Status: Abgeschlossen (vorläufig)
+
+- Recherche wissenschaftlicher Literatur.
+- Vergleich der experimentellen Methodik.
+- Dokumentation relevanter Quellen.
