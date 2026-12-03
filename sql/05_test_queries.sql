@@ -73,3 +73,34 @@ SELECT
         pg_relation_size('transactions_normal'),
         2
     ) AS index_overhead_percent;
+
+
+-- Partition pruning: normal table
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT *
+FROM transactions_normal
+WHERE created_at >= '2025-03-01'
+  AND created_at < '2025-04-01';
+
+-- Partition pruning: partitioned table
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT *
+FROM transactions_partitioned
+WHERE created_at >= '2025-03-01'
+  AND created_at < '2025-04-01';
+
+-- Combined query: normal table
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT *
+FROM transactions_normal
+WHERE created_at >= '2025-03-01'
+  AND created_at < '2025-04-01'
+  AND customer_id = 42;
+
+-- Combined query: partitioned table
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT *
+FROM transactions_partitioned
+WHERE created_at >= '2025-03-01'
+  AND created_at < '2025-04-01'
+  AND customer_id = 42;

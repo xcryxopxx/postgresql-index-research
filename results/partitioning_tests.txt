@@ -1,0 +1,43 @@
+Partitionierungsexperimente
+Datum: 03.12.2026
+Datensatz: 1.000.000 synthetische Transaktionen
+Partitionierung: RANGE, 12 monatliche Partitionen
+
+Experiment 4 – Partition Pruning
+
+Normale Tabelle mit Indizes:
+Scan: Bitmap Heap Scan
+Actual Rows: 84626
+Execution Time: 440.623 ms
+
+Partitionierte Tabelle ohne Indizes:
+Scan: Sequential Scan
+Partition: transactions_2025_03
+Actual Rows: 84626
+Execution Time: 15.041 ms
+
+Experiment 5 – Kombination von Index und Partitionierung
+
+Normale Tabelle:
+Scan: Bitmap Heap Scan + Bitmap Index Scan
+Index: idx_normal_customer
+Index Rows: 75
+Actual Rows: 4
+Rows Removed by Filter: 71
+Heap Blocks: 75
+Shared Hit: 78
+Planning Time: 0.264 ms
+Execution Time: 0.252 ms
+
+Partitionierte Tabelle:
+Scan: Bitmap Heap Scan + Bitmap Index Scan
+Partition: transactions_2025_03
+Index Rows: 4
+Actual Rows: 4
+Heap Blocks: 4
+Shared Hit: 6
+Planning Time: 0.218 ms
+Execution Time: 0.099 ms
+
+Hinweis:
+Die Ergebnisse wurden manuell aus den Ausführungsplänen dokumentiert. Es handelt sich um vorläufige Einzelmessungen und nicht um statistisch abgesicherte Mittelwerte.

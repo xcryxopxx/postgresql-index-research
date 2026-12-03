@@ -136,3 +136,23 @@ Datenbestand für vergleichende Experimente.
 Der vollständige Validierungsplan befindet sich in `docs/real_data_validation.md`.
 
 Die praktische Validierung erfolgt in einer späteren Projektphase.
+
+### Schritt 10 – Tabellenpartitionierung
+
+Datum: 03.12.2026
+Status: Abgeschlossen
+
+- Erstellung einer partitionierten Tabelle mit zwölf monatlichen Partitionen.
+- Übernahme des bestehenden synthetischen Datensatzes.
+- Überprüfung der Datenverteilung.
+
+### Schritt 11 – Partitionierungsexperimente
+
+Datum: 03.12.2026
+Status: Abgeschlossen (Proof of Concept)
+
+- Nachweis von Partition Pruning.
+- Erstellung eines B-Tree-Index auf customer_id.
+- Vergleich der normalen und partitionierten Tabelle.
+- Dokumentation der Ausführungszeiten und Heap-Blöcke.
+- Nachweis der kombinierten Nutzung von Indexierung und Partitionierung.

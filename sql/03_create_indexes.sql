@@ -8,3 +8,8 @@ ON transactions_normal USING BTREE (created_at);
 
 -- Update table statistics
 ANALYZE transactions_normal;
+
+CREATE INDEX idx_partitioned_customer
+ON transactions_partitioned USING BTREE (customer_id);
+
+ANALYZE transactions_partitioned;

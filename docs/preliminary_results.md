@@ -219,3 +219,116 @@ Die Messung bezieht sich auf den aktuellen synthetischen Datensatz. Bei größer
 
 - SQL-Skript: sql/05_test_queries.sql
 - Messwerte: results/index_sizes.txt
+
+## Gesamtdiskussion der vorläufigen Ergebnisse
+
+### Einfluss der Indizes auf die Abfrageperformance
+
+Die vorläufigen Experimente zeigen, dass B-Tree-Indizes
+bei sehr selektiven Abfragen einen erheblichen
+Performancevorteil bieten können.
+
+Bei einer tatsächlichen Selektivität von 0,0075 %
+reduzierte sich die mittlere Ausführungszeit von
+215,251 ms ohne Index auf ungefähr 0,238 ms mit Index.
+
+Dies entspricht einem Beschleunigungsfaktor von
+ungefähr 903 und einer Reduktion der Ausführungszeit
+um etwa 99,89 %.
+
+### Einfluss der Selektivität auf die Zugriffsmethode
+
+Bei den getesteten Selektivitätsstufen zwischen
+0,0075 % und 49,9521 % verwendete PostgreSQL einen
+Bitmap Heap Scan in Kombination mit einem
+Bitmap Index Scan.
+
+Bei einer Selektivität von 100 % wurde dagegen
+ein Sequential Scan verwendet.
+
+Der genaue Übergangspunkt zwischen diesen
+Zugriffsmethoden konnte noch nicht bestimmt werden.
+
+Die Wahl der Zugriffsmethode hängt nicht ausschließlich
+von der Selektivität ab, sondern auch von den
+geschätzten Zugriffskosten, Tabellenstatistiken
+und weiteren Parametern des Datenbanksystems.
+
+### Zusätzlicher Speicherbedarf
+
+Die beiden B-Tree-Indizes benötigen zusammen
+29.614.080 Bytes beziehungsweise ungefähr 28 MB.
+
+Dies entspricht einem zusätzlichen Speicherbedarf
+von 18,80 % bezogen auf die Heap-Größe.
+
+Der Index auf created_at benötigt mehr Speicherplatz
+als der Index auf customer_id.
+
+Eine mögliche Erklärung ist die unterschiedliche
+Anzahl eindeutiger Werte in den beiden Spalten.
+
+### Limitationen
+
+Die bisherigen Experimente wurden mit einem
+synthetischen Datensatz von einer Million
+Transaktionen durchgeführt.
+
+Pro Abfrage wurden lediglich drei gemessene
+Wiederholungen nach einem Warm-up durchgeführt.
+
+Cache-Effekte und Hintergrundprozesse können
+die gemessenen Ausführungszeiten beeinflussen.
+
+Die vollständigen Ausführungspläne wurden nicht
+für alle Messungen gespeichert.
+
+Ein systematischer Vergleich aller Selektivitätsstufen
+mit und ohne Indizes steht noch aus.
+
+Die bisherigen Ergebnisse erlauben daher keine
+allgemeingültige Aussage über den optimalen
+Einsatz von Indizes.
+
+### Vorläufiges Fazit
+
+Die Ergebnisse bestätigen die grundsätzliche
+Machbarkeit des experimentellen Forschungsansatzes.
+
+Sie zeigen, dass Indizes bei sehr selektiven
+Abfragen erhebliche Performancevorteile bieten
+können, gleichzeitig jedoch zusätzlichen
+Speicherplatz benötigen.
+
+In den nächsten Experimenten wird untersucht,
+wie sich Tabellenpartitionierung auf die
+Abfrageperformance und die Wahl der
+Zugriffsmethode auswirkt.
+
+Anschließend werden die Messungen automatisiert
+und mit größeren Datensätzen sowie unterschiedlichen
+Datenverteilungen wiederholt.
+
+## Experiment 4 – Einfluss der Partitionierung
+
+Die ursprüngliche Tabelle wurde anhand des Transaktionsdatums in zwölf monatliche Partitionen unterteilt. Beide Tabellen enthalten denselben Datensatz.
+
+Bei einer Abfrage aller Transaktionen im März 2025 wurde ausschließlich die entsprechende Partition durchsucht. Die übrigen elf Partitionen wurden durch Partition Pruning ausgeschlossen.
+
+Die Ausführungszeit betrug bei der normalen Tabelle 440,623 ms und bei der partitionierten Tabelle ohne Index 15,041 ms. Beide Abfragen lieferten 84.626 Datensätze.
+
+## Experiment 5 – Kombination von Index und Partitionierung
+
+Eine weitere Abfrage kombinierte einen zeitlichen Filter mit der Suche nach einem bestimmten Kunden (customer_id = 42).
+
+| Metrik | Normale Tabelle | Partitionierte Tabelle |
+|---|---:|---:|
+| Ergebniszeilen | 4 | 4 |
+| Heap-Blöcke | 75 | 4 |
+| Ausführungszeit (ms) | 0,252 | 0,099 |
+
+Durch Partition Pruning wurde zunächst die relevante Monatspartition ausgewählt. Anschließend wurde der lokale B-Tree-Index zur Kundensuche verwendet.
+
+Die Anzahl der benötigten Heap-Blöcke reduzierte sich um 94,67 %. Die Ergebnisse zeigen, dass sich Indexierung und Partitionierung gegenseitig ergänzen können.
+
+Die gemessenen Ausführungszeiten sind vorläufig. Cache-Effekte, unterschiedliche Indexkonfigurationen und die geringe Anzahl der Wiederholungen begrenzen die Aussagekraft des Zeitvergleichs.
